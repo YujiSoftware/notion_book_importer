@@ -1,5 +1,8 @@
 package yuji.software.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonCreator.Mode;
+
 import java.util.regex.Pattern;
 
 public class ISBN {
@@ -11,6 +14,7 @@ public class ISBN {
         this.isbn = isbn;
     }
 
+    @JsonCreator(mode = Mode.DELEGATING)
     public static ISBN of(String isbn) {
         if (isbn == null || !ISBN_PATTERN.matcher(isbn).matches()) {
             return null;

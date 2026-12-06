@@ -15,9 +15,6 @@ import yuji.software.notion.PageObjectResponse;
 import yuji.software.openbd.OpenBD;
 
 import java.io.IOException;
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -111,70 +108,54 @@ public class MainController {
 
     @PostMapping("/edit")
     @ResponseBody
-    public ResponseEntity<Map<String, String>> edit(@RequestBody Map<String, String> payload) throws IOException, InterruptedException {
-        ISBN isbn = ISBN.of(payload.getOrDefault("isbn", ""));
-        if (isbn == null) {
-            return ResponseEntity.badRequest().body(Map.of("message", "ISBNが不正です。"));
+    public ResponseEntity<EditResponse> edit(@RequestBody EditRequest request) throws IOException, InterruptedException {
+        if (request.isbn() == null) {
+            return ResponseEntity.badRequest().body(new EditResponse("ISBNが不正です。", null, "", "", "", null, "", null));
         }
 
         try (Notion notion = new Notion(apiKey, databaseId)) {
-            Optional<PageObjectResponse> page = notion.getPage(KEY_PREFIX, isbn.toString());
+            Optional<PageObjectResponse> page = notion.getPage(KEY_PREFIX, request.isbn().toString());
             if (page.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", isbn + " は登録されていません"));
-            }
-
-            Integer volume = null;
-            if (!payload.get("volume").isEmpty()) {
-                try {
-                    volume = Integer.parseInt(payload.get("volume"));
-                } catch (NumberFormatException e) {
-                    return ResponseEntity.badRequest().body(Map.of("message", "巻数が不正です。"));
-                }
-            }
-            LocalDate buyTime = null;
-            if (!payload.get("buyTime").isEmpty()) {
-                try {
-                    buyTime = LocalDate.parse(payload.get("buyTime"), DateTimeFormatter.ISO_LOCAL_DATE);
-                } catch (DateTimeParseException e) {
-                    return ResponseEntity.badRequest().body(Map.of("message", "購入日が不正です。"));
-                }
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new EditResponse(
+                        request.isbn() + " は登録されていません", null, "", "", "", null, "", null
+                ));
             }
 
             Notion.Builder builder = notion.builder()
-                    .key(KEY_PREFIX, isbn.toString())
-                    .title(payload.get("title"))
-                    .author(payload.get("author"));
-            if (!payload.get("series").isEmpty()) {
-                builder.series(payload.get("series"));
+                    .key(KEY_PREFIX, request.isbn().toString())
+                    .title(request.title())
+                    .author(request.author());
+            if (request.series() != null) {
+                builder.series(request.series());
             } else {
                 builder.clearSeries();
             }
-            if (volume != null) {
-                builder.volume(volume);
+            if (request.volume() != null) {
+                builder.volume(request.volume());
             } else {
                 builder.clearVolume();
             }
-            if (!payload.get("category").isEmpty()) {
-                builder.category(payload.get("category"));
+            if (request.category() != null) {
+                builder.category(request.category());
             } else {
                 builder.clearCategory();
             }
-            if (buyTime != null) {
-                builder.buyTime(buyTime);
+            if (request.buyTime() != null) {
+                builder.buyTime(request.buyTime());
             } else {
                 builder.clearBuyTime();
             }
             builder.update(page.get().id());
 
-            return ResponseEntity.ok(Map.of(
-                    "message", payload.get("title") + " (" + payload.get("author") + ") を更新しました",
-                    "isbn", isbn.toString(),
-                    "title", payload.get("title"),
-                    "author", payload.get("author"),
-                    "series", payload.get("series"),
-                    "volume", payload.get("volume"),
-                    "category", payload.get("category"),
-                    "buyTime", payload.get("buyTime")
+            return ResponseEntity.ok(new EditResponse(
+                    request.title() + " (" + request.author() + ") を更新しました",
+                    request.isbn(),
+                    request.title(),
+                    request.author(),
+                    request.series(),
+                    request.volume(),
+                    request.category(),
+                    request.buyTime()
             ));
         }
     }
