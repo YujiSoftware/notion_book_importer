@@ -15,6 +15,9 @@ import yuji.software.notion.PageObjectResponse;
 import yuji.software.openbd.OpenBD;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -120,16 +123,58 @@ public class MainController {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", isbn + " は登録されていません"));
             }
 
-            notion.builder()
-                    .title(payload.get("title"))
-                    .author(payload.get("author"))
+            Integer volume = null;
+            if (!payload.get("volume").isEmpty()) {
+                try {
+                    volume = Integer.parseInt(payload.get("volume"));
+                } catch (NumberFormatException e) {
+                    return ResponseEntity.badRequest().body(Map.of("message", "巻数が不正です。"));
+                }
+            }
+            LocalDate buyTime = null;
+            if (!payload.get("buyTime").isEmpty()) {
+                try {
+                    buyTime = LocalDate.parse(payload.get("buyTime"), DateTimeFormatter.ISO_LOCAL_DATE);
+                } catch (DateTimeParseException e) {
+                    return ResponseEntity.badRequest().body(Map.of("message", "購入日が不正です。"));
+                }
+            }
+
+            Notion.Builder builder = notion.builder()
                     .key(KEY_PREFIX, isbn.toString())
-                    .update(page.get().id());
+                    .title(payload.get("title"))
+                    .author(payload.get("author"));
+            if (!payload.get("series").isEmpty()) {
+                builder.series(payload.get("series"));
+            } else {
+                builder.clearSeries();
+            }
+            if (volume != null) {
+                builder.volume(volume);
+            } else {
+                builder.clearVolume();
+            }
+            if (!payload.get("category").isEmpty()) {
+                builder.category(payload.get("category"));
+            } else {
+                builder.clearCategory();
+            }
+            if (buyTime != null) {
+                builder.buyTime(buyTime);
+            } else {
+                builder.clearBuyTime();
+            }
+            builder.update(page.get().id());
+
             return ResponseEntity.ok(Map.of(
                     "message", payload.get("title") + " (" + payload.get("author") + ") を更新しました",
                     "isbn", isbn.toString(),
                     "title", payload.get("title"),
-                    "author", payload.get("author")
+                    "author", payload.get("author"),
+                    "series", payload.get("series"),
+                    "volume", payload.get("volume"),
+                    "category", payload.get("category"),
+                    "buyTime", payload.get("buyTime")
             ));
         }
     }

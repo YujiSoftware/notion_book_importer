@@ -15,6 +15,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.time.LocalDate;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
@@ -109,6 +110,54 @@ public class Notion implements Closeable {
             return this;
         }
 
+        public Builder series(String series) {
+            properties.put(
+                    "シリーズ",
+                    Map.of(
+                            "rich_text",
+                            List.of(
+                                    Map.of(
+                                            "type", "text",
+                                            "text", Map.of("content", series)
+                                    )
+                            )
+                    )
+            );
+            return this;
+        }
+
+        public Builder clearSeries() {
+            properties.put(
+                    "シリーズ",
+                    Map.of(
+                            "rich_text",
+                            List.of()
+                    )
+            );
+            return this;
+        }
+
+        public Builder volume(Integer volume) {
+            properties.put(
+                    "巻数",
+                    Map.of(
+                            "number", volume
+                    )
+            );
+            return this;
+        }
+
+        public Builder clearVolume() {
+            Map<String, Object> value = new HashMap<>();
+            value.put("number", null);
+
+            properties.put(
+                    "巻数",
+                    value
+            );
+            return this;
+        }
+
         public Builder category(String category) {
             properties.put(
                     "カテゴリー",
@@ -120,6 +169,17 @@ public class Notion implements Closeable {
             return this;
         }
 
+        public Builder clearCategory() {
+            Map<String, Object> value = new HashMap<>();
+            value.put("select", null);
+
+            properties.put(
+                    "カテゴリー",
+                    value
+            );
+            return this;
+        }
+
         public Builder buyTime(ZonedDateTime buyTime) {
             properties.put(
                     "購入日",
@@ -127,6 +187,28 @@ public class Notion implements Closeable {
                             "date",
                             Map.of("start", buyTime.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
                     )
+            );
+            return this;
+        }
+
+        public Builder buyTime(LocalDate buyTime) {
+            properties.put(
+                    "購入日",
+                    Map.of(
+                            "date",
+                            Map.of("start", buyTime.format(DateTimeFormatter.ISO_DATE))
+                    )
+            );
+            return this;
+        }
+
+        public Builder clearBuyTime() {
+            Map<String, Object> value = new HashMap<>();
+            value.put("date", null);
+
+            properties.put(
+                    "購入日",
+                    value
             );
             return this;
         }

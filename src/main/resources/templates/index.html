@@ -76,6 +76,33 @@
                                 <label for="author" class="col-form-label">著者</label>
                                 <input type="text" class="form-control" id="author" v-model="editForm.author">
                             </div>
+                            <div class="mb-3">
+                                <label for="series" class="col-form-label">シリーズ</label>
+                                <input type="text" class="form-control" id="series" v-model="editForm.series">
+                            </div>
+                            <div class="mb-3">
+                                <label for="volume" class="col-form-label">巻数</label>
+                                <input type="text" inputmode="numeric" pattern="[0-9]*"
+                                       class="form-control" id="volume" v-model="editForm.volume">
+                            </div>
+                            <div class="mb-3">
+                                <label for="category" class="col-form-label">カテゴリー</label>
+                                <select class="form-select" id="category" v-model="editForm.category">
+                                    <option value="" selected>-</option>
+                                    <option value="マンガ">マンガ</option>
+                                    <option value="新書">新書</option>
+                                    <option value="ライトノベル">ライトノベル</option>
+                                    <option value="新文芸">新文芸</option>
+                                    <option value="文芸・小説">文芸・小説</option>
+                                    <option value="実用">実用</option>
+                                    <option value="画集">画集</option>
+                                    <option value="技術書">技術書</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="buyTime" class="col-form-label">購入日</label>
+                                <input type="date" class="form-control" id="buyTime" v-model="editForm.buyTime">
+                            </div>
                         </form>
                     </div>
                     <div class="modal-footer">
@@ -93,10 +120,22 @@
     const app = Vue.createApp({
         data() {
             return {
-                rows: [{id: 1, isbn: '', title: '', author: '', success: '', error: '', sending: false}],
+                rows: [{
+                    id: 1,
+                    isbn: '',
+                    title: '',
+                    author: '',
+                    series: '',
+                    volume: '',
+                    category: '',
+                    buyTime: '',
+                    success: '',
+                    error: '',
+                    sending: false
+                }],
                 nextId: 2,
                 editingRow: null,
-                editForm: {isbn: '', title: '', author: ''},
+                editForm: {isbn: '', title: '', author: '', series: '', volume: '', category: '', buyTime: ''},
             };
         },
         methods: {
@@ -106,6 +145,10 @@
                     isbn: row.isbn,
                     title: row.title,
                     author: row.author,
+                    series: row.series,
+                    volume: row.volume,
+                    category: row.category,
+                    buyTime: row.buyTime,
                 };
                 bootstrap.Modal.getOrCreateInstance(document.getElementById('editModal')).show();
             },
@@ -143,6 +186,10 @@
 
                     row.title = result.title;
                     row.author = result.author;
+                    row.series = result.series;
+                    row.volume = result.volume;
+                    row.category = result.category;
+                    row.buyTime = result.buyTime;
                     row.success = result.message;
                     row.error = '';
                 } catch (error) {
@@ -169,6 +216,10 @@
                     isbn: '',
                     title: '',
                     author: '',
+                    series: '',
+                    volume: '',
+                    category: '',
+                    buyTime: '',
                     success: '',
                     error: '',
                     sending: false
